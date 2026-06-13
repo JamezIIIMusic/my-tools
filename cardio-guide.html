@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Heart Rate & Fat Burn — James's Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  :root {
+    --bg:      #0a0a0f;
+    --surface: #13131c;
+    --border:  #1e1e2e;
+    --deep:    #0f0f1a;
+    --text:    #e2e8f0;
+    --muted:   #64748b;
+    --accent:  #f59e0b;
+    --z1: #3b82f6;
+    --z2: #22c55e;
+    --z3: #f59e0b;
+    --z4: #ef4444;
+  }
+
+  html { background: var(--bg); }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0; height: 0;
+  }
+
+  .wrap {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+
+  /* ── HEADER ── */
+  header { padding: 36px 20px 18px; text-align: center; }
+  header::after { content:''; display:block; width:48px; height:3px; background:var(--accent); margin:12px auto 0; border-radius:2px; }
+  h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.2rem,10vw,3.5rem); letter-spacing:0.05em; color:#fff; line-height:1; }
+  h1 span { color:var(--accent); }
+  .subtitle { font-size:0.72rem; color:var(--muted); margin-top:6px; text-transform:uppercase; letter-spacing:0.12em; }
+
+  /* ── NAV ── */
+  nav { display:flex; overflow-x:auto; gap:8px; padding:0 16px 20px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  nav::-webkit-scrollbar { display:none; }
+  nav label {
+    flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background:var(--surface); border:1px solid var(--border); color:var(--muted);
+    padding:12px 18px; border-radius:10px; font-size:0.78rem; font-weight:600;
+    cursor:pointer; text-transform:uppercase; letter-spacing:0.06em;
+    min-height:44px; white-space:nowrap;
+    transition:background 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  /* ── PANELS ── */
+  .panel { display:none; padding:0 16px; max-width:600px; margin:0 auto; }
+
+  /* Tab show/hide */
+  #tab-why:checked    ~ .wrap #panel-why    { display:block; }
+  #tab-zones:checked  ~ .wrap #panel-zones  { display:block; }
+  #tab-adapt:checked  ~ .wrap #panel-adapt  { display:block; }
+  #tab-you:checked    ~ .wrap #panel-you    { display:block; }
+  #tab-myzones:checked ~ .wrap #panel-myzones { display:block; }
+  #tab-recap:checked  ~ .wrap #panel-recap  { display:block; }
+
+  /* Active tab label */
+  #tab-why:checked     ~ .wrap label[for="tab-why"]     { background:var(--accent); border-color:var(--accent); color:#000; }
+  #tab-zones:checked   ~ .wrap label[for="tab-zones"]   { background:var(--accent); border-color:var(--accent); color:#000; }
+  #tab-adapt:checked   ~ .wrap label[for="tab-adapt"]   { background:var(--accent); border-color:var(--accent); color:#000; }
+  #tab-you:checked     ~ .wrap label[for="tab-you"]     { background:var(--accent); border-color:var(--accent); color:#000; }
+  #tab-myzones:checked ~ .wrap label[for="tab-myzones"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #tab-recap:checked   ~ .wrap label[for="tab-recap"]   { background:var(--accent); border-color:var(--accent); color:#000; }
+
+  /* ── CARDS ── */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:14px; }
+  .card-title { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.05em; color:#fff; margin-bottom:10px; }
+  .card p { font-size:15px; color:#94a3b8; line-height:1.75; }
+  .highlight { background:rgba(245,158,11,0.1); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 16px; margin:14px 0; color:var(--text); font-size:15px; line-height:1.7; }
+  .info-box { background:rgba(59,130,246,0.08); border-left:3px solid var(--z1); border-radius:0 10px 10px 0; padding:14px 16px; margin:14px 0; color:var(--text); font-size:15px; line-height:1.7; }
+
+  /* ── STEPS ── */
+  .steps { position:relative; padding-left:28px; margin:12px 0 4px; }
+  .steps::before { content:''; position:absolute; left:9px; top:6px; bottom:6px; width:2px; background:var(--border); }
+  .step { position:relative; margin-bottom:20px; }
+  .step:last-child { margin-bottom:0; }
+  .step::before { content:''; position:absolute; left:-19px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px rgba(245,158,11,0.2); }
+  .step h4 { font-size:15px; font-weight:600; color:#fff; margin-bottom:4px; }
+  .step p  { font-size:14px; color:#94a3b8; line-height:1.65; }
+
+  /* ── ZONE BAR (Zones tab) ── */
+  .zone-bar { display:flex; border-radius:12px; overflow:hidden; height:52px; margin:14px 0 10px; }
+  .zone-bar label {
+    flex:1; display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:0.05em;
+    color:rgba(0,0,0,0.8); font-weight:700; cursor:pointer; min-height:44px;
+    transition:flex 0.35s ease;
+    border-radius:0; border:none; text-transform:none; padding:0; white-space:nowrap;
+  }
+  .zone-bar label.zl1 { background:var(--z1); }
+  .zone-bar label.zl2 { background:var(--z2); }
+  .zone-bar label.zl3 { background:var(--z3); }
+  .zone-bar label.zl4 { background:var(--z4); }
+
+  #zone1:checked ~ .wrap label[for="zone1"] { flex:2.4; }
+  #zone2:checked ~ .wrap label[for="zone2"] { flex:2.4; }
+  #zone3:checked ~ .wrap label[for="zone3"] { flex:2.4; }
+  #zone4:checked ~ .wrap label[for="zone4"] { flex:2.4; }
+
+  .zone-panel { display:none; background:var(--deep); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:4px; }
+  .zone-empty { background:var(--deep); border:1px solid var(--border); border-radius:12px; padding:16px; font-size:14px; color:var(--muted); text-align:center; margin-bottom:4px; }
+  #zone1:checked ~ .wrap .zone-empty,
+  #zone2:checked ~ .wrap .zone-empty,
+  #zone3:checked ~ .wrap .zone-empty,
+  #zone4:checked ~ .wrap .zone-empty { display:none; }
+  #zone1:checked ~ .wrap #zp1 { display:block; }
+  #zone2:checked ~ .wrap #zp2 { display:block; }
+  #zone3:checked ~ .wrap #zp3 { display:block; }
+  #zone4:checked ~ .wrap #zp4 { display:block; }
+
+  .zone-panel .zone-name { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:0.05em; margin-bottom:10px; }
+  .zrow { font-size:14px; color:#94a3b8; line-height:1.65; margin-bottom:6px; }
+  .zrow strong { color:var(--text); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:100px; font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+  .b-blue   { background:rgba(59,130,246,0.2); color:#60a5fa; }
+  .b-green  { background:rgba(34,197,94,0.2);  color:#4ade80; }
+  .b-yellow { background:rgba(245,158,11,0.2); color:#fbbf24; }
+  .b-red    { background:rgba(239,68,68,0.2);  color:#f87171; }
+  .b-purple { background:rgba(168,85,247,0.2); color:#c084fc; }
+
+  /* ── ACCORDION ── */
+  .acc-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin-bottom:12px; overflow:hidden; }
+  .acc-label {
+    display:flex; align-items:center; gap:14px; padding:16px 18px; min-height:64px;
+    cursor:pointer; border-radius:0; background:none; border:none; color:var(--text);
+    font-size:16px; font-weight:normal; text-transform:none; letter-spacing:normal;
+    white-space:normal; width:100%;
+  }
+  .acc-icon { font-size:1.5rem; flex-shrink:0; }
+  .acc-name { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:0.05em; color:#fff; }
+  .chevron { margin-left:auto; font-size:1rem; color:var(--muted); display:inline-block; transition:transform 0.3s; flex-shrink:0; }
+  .acc-body { max-height:0; overflow:hidden; font-size:14px; color:#94a3b8; line-height:1.7; background:var(--deep); transition:max-height 0.35s ease, padding 0.25s; padding:0 18px; }
+
+  #acc1:checked ~ .wrap #ab1 { max-height:200px; padding:14px 18px; }
+  #acc2:checked ~ .wrap #ab2 { max-height:200px; padding:14px 18px; }
+  #acc3:checked ~ .wrap #ab3 { max-height:200px; padding:14px 18px; }
+  #acc4:checked ~ .wrap #ab4 { max-height:200px; padding:14px 18px; }
+  #acc1:checked ~ .wrap label[for="acc1"] .chevron { transform:rotate(180deg); }
+  #acc2:checked ~ .wrap label[for="acc2"] .chevron { transform:rotate(180deg); }
+  #acc3:checked ~ .wrap label[for="acc3"] .chevron { transform:rotate(180deg); }
+  #acc4:checked ~ .wrap label[for="acc4"] .chevron { transform:rotate(180deg); }
+
+  /* ── AGE SELECTOR ── */
+  .age-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .age-grid label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    min-height: 44px;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+    padding: 0;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  /* Active age label */
+  #age-a:checked ~ .wrap label[for="age-a"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-b:checked ~ .wrap label[for="age-b"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-c:checked ~ .wrap label[for="age-c"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-d:checked ~ .wrap label[for="age-d"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-e:checked ~ .wrap label[for="age-e"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-f:checked ~ .wrap label[for="age-f"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-g:checked ~ .wrap label[for="age-g"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-h:checked ~ .wrap label[for="age-h"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-i:checked ~ .wrap label[for="age-i"] { background:var(--accent); border-color:var(--accent); color:#000; }
+  #age-j:checked ~ .wrap label[for="age-j"] { background:var(--accent); border-color:var(--accent); color:#000; }
+
+  /* Age result panels */
+  .age-result { display:none; margin-top:4px; }
+  #age-a:checked ~ .wrap #ar-a { display:block; }
+  #age-b:checked ~ .wrap #ar-b { display:block; }
+  #age-c:checked ~ .wrap #ar-c { display:block; }
+  #age-d:checked ~ .wrap #ar-d { display:block; }
+  #age-e:checked ~ .wrap #ar-e { display:block; }
+  #age-f:checked ~ .wrap #ar-f { display:block; }
+  #age-g:checked ~ .wrap #ar-g { display:block; }
+  #age-h:checked ~ .wrap #ar-h { display:block; }
+  #age-i:checked ~ .wrap #ar-i { display:block; }
+  #age-j:checked ~ .wrap #ar-j { display:block; }
+
+  .age-prompt { font-size:14px; color:var(--muted); text-align:center; padding:14px 0; }
+
+  /* Hide prompt once age is selected */
+  #age-a:checked ~ .wrap .age-prompt,
+  #age-b:checked ~ .wrap .age-prompt,
+  #age-c:checked ~ .wrap .age-prompt,
+  #age-d:checked ~ .wrap .age-prompt,
+  #age-e:checked ~ .wrap .age-prompt,
+  #age-f:checked ~ .wrap .age-prompt,
+  #age-g:checked ~ .wrap .age-prompt,
+  #age-h:checked ~ .wrap .age-prompt,
+  #age-i:checked ~ .wrap .age-prompt,
+  #age-j:checked ~ .wrap .age-prompt { display:none; }
+
+  /* Zone rows inside age result */
+  .zone-rows { margin-top:8px; }
+  .zone-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .zone-row:last-child { border-bottom:none; }
+  .zone-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .zone-row-name { color:var(--text); font-weight:600; min-width:60px; }
+  .zone-row-bpm  { color:var(--accent); font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:0.05em; min-width:90px; }
+  .zone-row-label { color:var(--muted); font-size:13px; }
+
+  .maxhr-note { font-size:13px; color:var(--muted); margin-top:10px; text-align:center; }
+
+  /* ── KARVONEN METHOD ── */
+  .formula-box {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 14px 0;
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.8;
+  }
+  .formula-box .formula {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin: 8px 0;
+    display: block;
+  }
+  .method-compare { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+  .method-card {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .method-card .method-name { font-weight:600; font-size:15px; color:#fff; margin-bottom:4px; }
+  .method-card .method-desc { font-size:13px; color:#94a3b8; line-height:1.65; }
+  .method-card .method-verdict { font-size:12px; margin-top:6px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; }
+  .verdict-ok   { color:#fbbf24; }
+  .verdict-good { color:#4ade80; }
+  .verdict-best { color:#c084fc; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style:none; }
+  .checklist li { display:flex; align-items:flex-start; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); font-size:15px; color:#94a3b8; line-height:1.65; }
+  .checklist li:last-child { border-bottom:none; }
+  .check-icon { width:22px; height:22px; border-radius:50%; background:rgba(34,197,94,0.15); color:#4ade80; font-size:0.68rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+
+  footer { text-align:center; padding:20px; color:var(--muted); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; }
+
+</style>
+</head>
+<body>
+
+<!-- ══ ALL INPUTS FIRST — REQUIRED FOR CSS SIBLING SELECTORS ══ -->
+
+<!-- Tab radios -->
+<input type="radio" name="tab" id="tab-why" checked>
+<input type="radio" name="tab" id="tab-zones">
+<input type="radio" name="tab" id="tab-adapt">
+<input type="radio" name="tab" id="tab-you">
+<input type="radio" name="tab" id="tab-myzones">
+<input type="radio" name="tab" id="tab-recap">
+
+<!-- Zone bar radios (Zones tab) -->
+<input type="radio" name="zone" id="zone1">
+<input type="radio" name="zone" id="zone2">
+<input type="radio" name="zone" id="zone3">
+<input type="radio" name="zone" id="zone4">
+
+<!-- Age radios (My Zones tab) -->
+<!-- a=18-22  b=23-27  c=28-32  d=33-37  e=38-42
+     f=43-47  g=48-52  h=53-57  i=58-62  j=63+   -->
+<input type="radio" name="age" id="age-a">
+<input type="radio" name="age" id="age-b">
+<input type="radio" name="age" id="age-c">
+<input type="radio" name="age" id="age-d">
+<input type="radio" name="age" id="age-e">
+<input type="radio" name="age" id="age-f">
+<input type="radio" name="age" id="age-g">
+<input type="radio" name="age" id="age-h">
+<input type="radio" name="age" id="age-i">
+<input type="radio" name="age" id="age-j">
+
+<!-- Accordion checkboxes (Adaptation tab) -->
+<input type="checkbox" id="acc1">
+<input type="checkbox" id="acc2">
+<input type="checkbox" id="acc3">
+<input type="checkbox" id="acc4">
+
+<!-- ══ MAIN WRAPPER ══ -->
+<div class="wrap">
+
+  <header>
+    <h1>Heart Rate &amp; <span>Fat Burn</span></h1>
+    <p class="subtitle">James's Personal Cardio Reference</p>
+  </header>
+
+  <nav>
+    <label for="tab-why">Why HR Rises</label>
+    <label for="tab-zones">The Zones</label>
+    <label for="tab-adapt">Adaptation</label>
+    <label for="tab-you">Your Training</label>
+    <label for="tab-myzones">My Zones</label>
+    <label for="tab-recap">Quick Recap</label>
+  </nav>
+
+  <!-- ══════════════════════════════════
+       PANEL: WHY HR RISES
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-why">
+    <div class="card">
+      <div class="card-title">Why Does Your Heart Rate Go Up?</div>
+      <p>When you exercise, your muscles need oxygen to produce energy. Your heart pumps faster to deliver oxygen-rich blood to those muscles. The harder you work, the more oxygen you need — so your heart beats faster to keep up.</p>
+      <div class="highlight">💡 Heart rate rising = your body saying <strong>"I need more fuel delivery, right now."</strong></div>
+      <p>Lactic acid gets blamed for this — but it's not the cause. Both lactic acid buildup <em>and</em> a spiking heart rate happen <em>together</em> when you're working hard. They're traveling companions, not cause and effect.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">So What Is Lactic Acid?</div>
+      <div class="steps">
+        <div class="step">
+          <h4>Low Intensity — Aerobic</h4>
+          <p>Your muscles burn fuel <em>with</em> oxygen. Clean and efficient. Your aerobic system keeps up with demand. No lactic acid buildup.</p>
+        </div>
+        <div class="step">
+          <h4>High Intensity — Anaerobic</h4>
+          <p>You push harder than your aerobic system can supply oxygen. Muscles switch to a faster but messier energy process — lactic acid builds up as a byproduct.</p>
+        </div>
+        <div class="step">
+          <h4>The Threshold</h4>
+          <p>The point where you cross from aerobic to anaerobic is your <strong>lactate threshold</strong>. Training pushes this threshold higher over time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: THE ZONES
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-zones">
+    <div class="card">
+      <div class="card-title">Tap a Zone to Explore</div>
+      <div class="zone-bar">
+        <label for="zone1" class="zl1">Z1</label>
+        <label for="zone2" class="zl2">Z2</label>
+        <label for="zone3" class="zl3">Z3</label>
+        <label for="zone4" class="zl4">Z4</label>
+      </div>
+      <div class="zone-empty">Tap a zone above to see details</div>
+      <div class="zone-panel" id="zp1">
+        <span class="badge b-blue">50–60% max HR</span>
+        <div class="zone-name" style="color:var(--z1)">Zone 1 — Easy / Recovery</div>
+        <div class="zrow"><strong>Fuel mix:</strong> Mostly fat</div>
+        <div class="zrow"><strong>How it feels:</strong> Conversation is easy. Could go for hours.</div>
+        <div class="zrow"><strong>Best for:</strong> Active recovery, warmups, daily walks. Builds base aerobic fitness.</div>
+      </div>
+      <div class="zone-panel" id="zp2">
+        <span class="badge b-green">60–70% max HR</span>
+        <div class="zone-name" style="color:var(--z2)">Zone 2 — Fat Burning Sweet Spot</div>
+        <div class="zrow"><strong>Fuel mix:</strong> Primarily fat, some carbs</div>
+        <div class="zrow"><strong>How it feels:</strong> Breathing is steady. Can still talk in full sentences.</div>
+        <div class="zrow"><strong>Best for:</strong> Fat burning efficiency. Most of your cardio should be here.</div>
+      </div>
+      <div class="zone-panel" id="zp3">
+        <span class="badge b-yellow">70–80% max HR</span>
+        <div class="zone-name" style="color:var(--z3)">Zone 3 — Aerobic / Tempo</div>
+        <div class="zrow"><strong>Fuel mix:</strong> Mixed fat and carbs, shifting to carbs</div>
+        <div class="zrow"><strong>How it feels:</strong> Breathing harder. Short sentences only.</div>
+        <div class="zrow"><strong>Best for:</strong> Improving aerobic capacity. Sustained effort training.</div>
+      </div>
+      <div class="zone-panel" id="zp4">
+        <span class="badge b-red">80–90%+ max HR</span>
+        <div class="zone-name" style="color:var(--z4)">Zone 4 — Anaerobic / High Intensity</div>
+        <div class="zrow"><strong>Fuel mix:</strong> Mainly carbs — fast energy needed</div>
+        <div class="zrow"><strong>How it feels:</strong> Hard to talk. Lactic acid building. Can't sustain long.</div>
+        <div class="zrow"><strong>Best for:</strong> Raising lactate threshold. HIIT, martial arts, sprints.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Fat vs Carbs — The Key Insight</div>
+      <p>Your body always burns a <em>mix</em> of fat and carbs. The ratio shifts with intensity.</p>
+      <div class="highlight">
+        🔥 <strong>Lower intensity</strong> = higher % from fat (aerobic, oxygen-rich)<br><br>
+        ⚡ <strong>Higher intensity</strong> = more from carbs (faster energy, less oxygen per calorie)
+      </div>
+      <p>High intensity burns more total calories. Low intensity burns a higher <em>proportion</em> as fat. Both have real value — different tools, different goals.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: ADAPTATION
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-adapt">
+    <div class="card">
+      <div class="card-title">What Changes When You Train?</div>
+      <p>With consistent training, your cardiovascular system adapts and becomes genuinely more efficient. Tap each card to learn more.</p>
+    </div>
+    <div class="acc-card">
+      <label for="acc1" class="acc-label">
+        <span class="acc-icon">❤️</span>
+        <span class="acc-name">Stronger Heart</span>
+        <span class="chevron">▾</span>
+      </label>
+      <div class="acc-body" id="ab1">Your heart muscle gets bigger and stronger. Each beat pumps more blood — so it doesn't need to beat as fast to deliver the same oxygen. This is why trained athletes have lower resting heart rates.</div>
+    </div>
+    <div class="acc-card">
+      <label for="acc2" class="acc-label">
+        <span class="acc-icon">🩸</span>
+        <span class="acc-name">More Capillaries</span>
+        <span class="chevron">▾</span>
+      </label>
+      <div class="acc-body" id="ab2">Your body grows more tiny blood vessels (capillaries) into your muscles. More vessels = better oxygen delivery = the whole system runs more efficiently during exercise.</div>
+    </div>
+    <div class="acc-card">
+      <label for="acc3" class="acc-label">
+        <span class="acc-icon">💪</span>
+        <span class="acc-name">Better O₂ Extraction</span>
+        <span class="chevron">▾</span>
+      </label>
+      <div class="acc-body" id="ab3">Your muscles get better at pulling and using oxygen from the blood. More mitochondria are built inside muscle cells — these are the energy factories that power aerobic metabolism.</div>
+    </div>
+    <div class="acc-card">
+      <label for="acc4" class="acc-label">
+        <span class="acc-icon">🫁</span>
+        <span class="acc-name">Breathing Efficiency</span>
+        <span class="chevron">▾</span>
+      </label>
+      <div class="acc-body" id="ab4">Better breathing mechanics help your lungs deliver oxygen more efficiently. A real supporting factor — but the heart and vascular changes are the main drivers of lower heart rate.</div>
+    </div>
+    <div class="card" style="margin-top:4px;">
+      <div class="highlight">🎯 The result: For the <em>same effort</em>, your heart doesn't have to work as hard. Lower resting heart rate, better fat burning, more stamina throughout your whole day.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: YOUR TRAINING
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-you">
+    <div class="card">
+      <div class="card-title">How It All Connects For You</div>
+      <p>You're building what's called a <em>complete aerobic base</em> — and everything you already do feeds into this system.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🥁 Drumming</div>
+      <p>Playing drums is a legit cardiovascular and muscular workout — especially at high tempos. As your aerobic base improves, your heart rate will stay lower during long sets. More endurance, less fatigue, better feel in the pocket.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🥊 Martial Arts / UFC Training</div>
+      <p>This is high-intensity anaerobic work — your heart rate will spike, lactic acid builds, and you'll tap into carb burning. That's a great thing:</p>
+      <div class="highlight">High-intensity work builds your anaerobic capacity and raises your lactate threshold. Then during lower-intensity work, you cash in — better fat burning, lower heart rate, more power in reserve.</div>
+      <p>Low and high intensity are <strong>complementary, not competing.</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-title">🏋️ Lifting + Daily Life</div>
+      <p>The stronger your cardiovascular base, the lower your heart rate during lifting — faster recovery between sets, more output per session, and better fat burning at rest throughout the day. Your improved system is always quietly working for you.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: MY ZONES
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-myzones">
+
+    <div class="card">
+      <div class="card-title">Find Your Zones By Age</div>
+      <p style="font-size:14px; color:#94a3b8; margin-bottom:4px;">Using the classic <strong style="color:var(--text)">220 − age</strong> formula. Tap your age group:</p>
+      <div class="age-grid">
+        <label for="age-a">18–22</label>
+        <label for="age-b">23–27</label>
+        <label for="age-c">28–32</label>
+        <label for="age-d">33–37</label>
+        <label for="age-e">38–42</label>
+        <label for="age-f">43–47</label>
+        <label for="age-g">48–52</label>
+        <label for="age-h">53–57</label>
+        <label for="age-i">58–62</label>
+        <label for="age-j">63+</label>
+      </div>
+
+      <div class="age-prompt">← Tap your age group above</div>
+
+      <!-- Age 18–22 | Max HR ~200 -->
+      <div class="age-result" id="ar-a">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">100–120 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">120–140 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">140–160 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">160–180 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~200 bpm</p>
+      </div>
+
+      <!-- Age 23–27 | Max HR ~195 -->
+      <div class="age-result" id="ar-b">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">98–117 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">117–137 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">137–156 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">156–176 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~195 bpm</p>
+      </div>
+
+      <!-- Age 28–32 | Max HR ~190 -->
+      <div class="age-result" id="ar-c">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">95–114 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">114–133 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">133–152 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">152–171 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~190 bpm</p>
+      </div>
+
+      <!-- Age 33–37 | Max HR ~185 -->
+      <div class="age-result" id="ar-d">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">93–111 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">111–130 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">130–148 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">148–167 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~185 bpm</p>
+      </div>
+
+      <!-- Age 38–42 | Max HR ~180 -->
+      <div class="age-result" id="ar-e">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">90–108 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">108–126 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">126–144 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">144–162 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~180 bpm</p>
+      </div>
+
+      <!-- Age 43–47 | Max HR ~175 -->
+      <div class="age-result" id="ar-f">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">88–105 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">105–123 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">123–140 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">140–158 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~175 bpm</p>
+      </div>
+
+      <!-- Age 48–52 | Max HR ~170 -->
+      <div class="age-result" id="ar-g">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">85–102 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">102–119 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">119–136 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">136–153 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~170 bpm</p>
+      </div>
+
+      <!-- Age 53–57 | Max HR ~165 -->
+      <div class="age-result" id="ar-h">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">83–99 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">99–116 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">116–132 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">132–149 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~165 bpm</p>
+      </div>
+
+      <!-- Age 58–62 | Max HR ~160 -->
+      <div class="age-result" id="ar-i">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">80–96 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">96–112 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">112–128 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">128–144 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~160 bpm</p>
+      </div>
+
+      <!-- Age 63+ | Max HR ~155 -->
+      <div class="age-result" id="ar-j">
+        <div class="zone-rows">
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z1)"></div><span class="zone-row-name">Zone 1</span><span class="zone-row-bpm">78–93 bpm</span><span class="zone-row-label">Easy / Recovery</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z2)"></div><span class="zone-row-name">Zone 2</span><span class="zone-row-bpm">93–109 bpm</span><span class="zone-row-label">Fat Burn Sweet Spot</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z3)"></div><span class="zone-row-name">Zone 3</span><span class="zone-row-bpm">109–124 bpm</span><span class="zone-row-label">Aerobic / Tempo</span></div>
+          <div class="zone-row"><div class="zone-dot" style="background:var(--z4)"></div><span class="zone-row-name">Zone 4</span><span class="zone-row-bpm">124–140 bpm</span><span class="zone-row-label">Anaerobic / HIIT</span></div>
+        </div>
+        <p class="maxhr-note">Est. max HR: ~155 bpm</p>
+      </div>
+    </div>
+
+    <!-- IS THERE A BETTER METHOD? -->
+    <div class="card">
+      <div class="card-title">Is There a Better Method?</div>
+      <p>Yes — the age formula above is a good starting point, but it's a rough estimate. Here are the three main approaches, ranked by accuracy:</p>
+
+      <div class="method-compare">
+        <div class="method-card">
+          <div class="method-name">1. 220 − Age (Classic)</div>
+          <div class="method-desc">The most commonly used formula. Simple and accessible, but can be off by 10–20+ bpm depending on the individual. Doesn't account for fitness level or genetics.</div>
+          <div class="method-verdict verdict-ok">⚠ Good starting point</div>
+        </div>
+        <div class="method-card">
+          <div class="method-name">2. Karvonen Method (Heart Rate Reserve)</div>
+          <div class="method-desc">Takes your resting heart rate into account, making it much more personalized. Resting HR reflects your actual fitness level — a lower resting HR means a bigger "reserve" to work with.</div>
+          <div class="method-verdict verdict-good">✓ More accurate — recommended</div>
+        </div>
+        <div class="method-card">
+          <div class="method-name">3. Lab / Field Test (VO₂ Max or Lactate)</div>
+          <div class="method-desc">A graded exercise test that precisely identifies your actual max HR and lactate threshold. Gold standard — but you need a sports lab or a guided field test to do it right.</div>
+          <div class="method-verdict verdict-best">★ Most accurate of all</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How to Use the Karvonen Method</div>
+      <p>All you need is your <strong style="color:var(--text)">resting heart rate (RHR)</strong> — measure it first thing in the morning before getting up, for a few days, and average it.</p>
+
+      <div class="formula-box">
+        <strong style="color:var(--text);">Step 1 — Find your Heart Rate Reserve (HRR):</strong>
+        <span class="formula">HRR = (220 − Age) − Resting HR</span>
+        <strong style="color:var(--text);">Step 2 — Calculate your target zone:</strong>
+        <span class="formula">Target HR = (HRR × Zone %) + Resting HR</span>
+        <strong style="color:var(--text);">Zone percentages:</strong><br>
+        Zone 1: 50–60% &nbsp;|&nbsp; Zone 2: 60–70%<br>
+        Zone 3: 70–80% &nbsp;|&nbsp; Zone 4: 80–90%
+      </div>
+
+      <div class="info-box">
+        💡 <strong>Example:</strong> Age 35, Resting HR 65 bpm<br>
+        Max HR = 185 &nbsp;→&nbsp; HRR = 185 − 65 = <strong>120</strong><br><br>
+        Zone 2 lower: (120 × 0.60) + 65 = <strong>137 bpm</strong><br>
+        Zone 2 upper: (120 × 0.70) + 65 = <strong>149 bpm</strong><br><br>
+        vs. the simple formula which gave 111–130 bpm — a meaningful difference, especially for trained individuals.
+      </div>
+
+      <p style="font-size:14px; color:#94a3b8;">The key insight: a person with a low resting HR (very fit) has a larger reserve, so their zones shift higher. The age-only formula misses this entirely.</p>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: QUICK RECAP
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-recap">
+    <div class="card">
+      <div class="card-title">The Full Picture</div>
+      <ul class="checklist">
+        <li><div class="check-icon">✓</div><span>Heart rate rises because your body needs more oxygen delivered to muscles — not because of lactic acid.</span></li>
+        <li><div class="check-icon">✓</div><span>Fat burns best in the aerobic zone. Lower heart rate = higher % of calories coming from fat.</span></li>
+        <li><div class="check-icon">✓</div><span>Push into high intensity → anaerobic territory → lactic acid builds → body shifts to carbs because they need less oxygen per calorie.</span></li>
+        <li><div class="check-icon">✓</div><span>Training to keep heart rate lower = cardiovascular adaptation: stronger heart, more capillaries, better oxygen extraction.</span></li>
+        <li><div class="check-icon">✓</div><span>High-intensity work burns carbs AND builds your capacity — raising your lactate threshold so future efforts feel easier.</span></li>
+        <li><div class="check-icon">✓</div><span>The 220 − age formula is a starting point. The Karvonen method (using your resting HR) is more accurate and personalized.</span></li>
+        <li><div class="check-icon">✓</div><span>Low and high intensity training work together — two tools building one complete, efficient athlete.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>James Boyd III · Personal Reference · Made with Claude</footer>
+
+</div><!-- /.wrap -->
+</body>
+</html>
